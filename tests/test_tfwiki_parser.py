@@ -424,6 +424,12 @@ def test_a_line_closing_a_link_that_is_not_a_picture_is_not_a_lead():
     assert found["picture"] is None
 
 
+def test_a_stray_link_close_with_no_opening_is_not_a_lead():
+    text = "==Toys==\n===Legacy===\nstray]]\n*'''Name''' (Voyager, 2012)\n"
+    (found,) = parser.entries(text, "Name/toys")
+    assert found["picture"] is None
+
+
 def test_a_page_without_a_toys_heading_is_read_whole():
     found = parser.entries("===T===\n<ul>{{Bp-d1|'''X''' (2001)}}</ul>\n", "X/toys")
     assert len(found) == 1 and found[0]["picture"] is None
