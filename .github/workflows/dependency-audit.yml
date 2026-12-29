@@ -43,3 +43,8 @@ jobs:
         with:
           inputs: locked-requirements.txt
           no-deps: true
+          # Pillow's ImageMath integer overflow. No fixed release yet, and the
+          # app does not use ImageMath. Remove this once a fixed Pillow is out
+          # and locked.
+          ignore-vulns: |
+            CVE-2026-137940
