@@ -410,6 +410,20 @@ def test_the_old_layout_and_pictures():
     assert parser.picture(None) is None
 
 
+def test_a_picture_with_a_caption_over_several_lines(fetcher):
+    result = read(fetcher, "https://tfwiki.net/wiki/Alpha_Trion/toys#Age_of_the_Primes")
+    assert only(result)["fields"]["picture"]["file"] == "AOTP-AlphaTrion.jpg"
+
+
+def test_a_line_closing_a_link_that_is_not_a_picture_is_not_a_lead():
+    text = (
+        "==Toys==\n===Legacy===\n[[File:Other.jpg|thumb]]\n"
+        "Some prose about a [[link\nsplit here]]\n*'''Name''' (Voyager, 2012)\n"
+    )
+    (found,) = parser.entries(text, "Name/toys")
+    assert found["picture"] is None
+
+
 def test_a_page_without_a_toys_heading_is_read_whole():
     found = parser.entries("===T===\n<ul>{{Bp-d1|'''X''' (2001)}}</ul>\n", "X/toys")
     assert len(found) == 1 and found[0]["picture"] is None

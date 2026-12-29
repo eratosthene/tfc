@@ -199,6 +199,24 @@ def _is_lead(line):
     )
 
 
+def _lead_start(lines, end, floor):
+    """The first line of the lead item ending on line ``end``, or None.
+
+    Usually ``end`` itself. A picture's caption can run over several lines, so a
+    line that closes more links than it opens is followed up to the ``[[File:``
+    that opened them.
+    """
+    if _is_lead(lines[end]):
+        return end
+    unclosed = 0
+    for i in range(end, floor - 1, -1):
+        unclosed += lines[i].count("]]") - lines[i].count("[[")
+        if unclosed <= 0:
+            opens_file = i < end and FILE.match(lines[i].strip())
+            return i if opens_file else None
+    return None
+
+
 def _files(lines):
     """File names in ``lines``: ``[[File:X|...]]`` links, then gallery lines."""
     text = "\n".join(lines)
@@ -257,10 +275,9 @@ def entries(wikitext, title):
         floor = starts[n - 1][0] + 1 if n else start
         floor = max([floor] + [j + 1 for j in heads if j < i])
         lead, j = [], i - 1
-        while j >= floor and _is_lead(lines[j]):
-            lead.append(lines[j])
-            j -= 1
-        lead.reverse()
+        while j >= floor and (k := _lead_start(lines, j, floor)) is not None:
+            lead[:0] = lines[k : j + 1]
+            j = k - 1
         stop = starts[n + 1][0] if n + 1 < len(starts) else end
         stop = min([stop] + [j for j in heads if i < j < stop])
         found = [ids[x] for x in where[i] if x is not None]
